@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.CacheLoader
 import com.github.benmanes.caffeine.cache.Caffeine
 import com.github.benmanes.caffeine.cache.LoadingCache
 import no.nav.helse.MeldingPubliserer
+import no.nav.helse.bootstrap.EnvironmentToggles
 import no.nav.helse.db.CommandContextDao
 import no.nav.helse.db.DokumentDao
 import no.nav.helse.db.MeldingDao
@@ -11,6 +12,7 @@ import no.nav.helse.db.MeldingDuplikatkontrollDao
 import no.nav.helse.db.PersonDao
 import no.nav.helse.db.PoisonPillDao
 import no.nav.helse.db.SessionFactory
+import no.nav.helse.kafka.medBehovnavnFraToggles
 import no.nav.helse.mediator.meldinger.Personmelding
 import no.nav.helse.mediator.meldinger.PoisonPills
 import no.nav.helse.mediator.meldinger.Vedtaksperiodemelding
@@ -38,6 +40,7 @@ class MeldingMediator(
     private val poisonPillDao: PoisonPillDao,
     private val ignorerMeldingerForUkjentePersoner: Boolean,
     private val versjonAvKode: String,
+    private val environmentToggles: EnvironmentToggles,
     poisonPillTimeToLive: Duration = Duration.ofMinutes(1),
 ) : Meldingmottaker,
     Løsningsmottaker {
@@ -272,8 +275,9 @@ class MeldingMediator(
                     )
                 melding.behandle(kommandostarter, sessionContext)
             }
-            utgåendeMeldingerMediator.publiserOppsamledeMeldinger(melding, kontekstbasertPubliserer)
-            outbox.sendAlle(kontekstbasertPubliserer)
+            val publiserer = kontekstbasertPubliserer.medBehovnavnFraToggles(environmentToggles)
+            utgåendeMeldingerMediator.publiserOppsamledeMeldinger(melding, publiserer)
+            outbox.sendAlle(publiserer)
         } catch (e: Exception) {
             throw RuntimeException("Feil ved behandling av melding $meldingnavn", e)
         } finally {

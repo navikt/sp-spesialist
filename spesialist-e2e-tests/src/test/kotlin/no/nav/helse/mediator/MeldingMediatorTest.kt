@@ -5,6 +5,7 @@ import io.mockk.mockk
 import no.nav.helse.db.PoisonPillDao
 import no.nav.helse.e2e.AbstractDatabaseTest
 import no.nav.helse.mediator.meldinger.PoisonPills
+import no.nav.helse.spesialist.application.TestEnvironmentToggles
 import no.nav.helse.spesialist.db.TransactionalSessionFactory
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -34,6 +35,7 @@ class MeldingMediatorTest : AbstractDatabaseTest() {
             ignorerMeldingerForUkjentePersoner = false,
             poisonPillTimeToLive = Duration.ofMillis(25),
             versjonAvKode = "1.0.0",
+            environmentToggles = TestEnvironmentToggles(),
         )
 
     @BeforeEach

@@ -126,6 +126,18 @@ class GodkjenningE2ETest : AbstractE2EIntegrationTest() {
     }
 
     @Test
+    fun `sender Fullmakt-behov når HarFullmakt-togglen er av`() {
+        fullmaktBehovLøser.fullmakter = listOf(FullmaktBehovLøser.gyldigFullmakt())
+
+        søknadOgGodkjenningbehovKommerInn()
+
+        assertBehovSendt("Fullmakt")
+        assertBehovIkkeSendt("HarFullmakt")
+        assertHarFullmakt(true)
+        assertGodkjenningsbehovBesvart(godkjent = true, automatiskBehandlet = true)
+    }
+
+    @Test
     fun `avbryter saksbehandling og avvise godkjenning pga vergemål`() {
         egenAnsattBehovLøser.erEgenAnsatt = true
         vergemålBehovLøser.vergemål = listOf(mapOf("type" to "voksen"))

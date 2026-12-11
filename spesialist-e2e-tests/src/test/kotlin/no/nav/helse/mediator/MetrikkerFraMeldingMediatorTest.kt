@@ -6,6 +6,7 @@ import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import io.mockk.mockk
 import no.nav.helse.Meldingssender
 import no.nav.helse.e2e.AbstractDatabaseTest
+import no.nav.helse.spesialist.application.TestEnvironmentToggles
 import no.nav.helse.spesialist.db.TransactionalSessionFactory
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagFødselsnummer
 import org.junit.jupiter.api.Assertions.assertNotNull
@@ -32,6 +33,7 @@ class MetrikkerFraMeldingMediatorTest : AbstractDatabaseTest() {
             poisonPillDao = daos.poisonPillDao,
             ignorerMeldingerForUkjentePersoner = false,
             versjonAvKode = "1.0.0",
+            environmentToggles = TestEnvironmentToggles(),
         )
     }
 

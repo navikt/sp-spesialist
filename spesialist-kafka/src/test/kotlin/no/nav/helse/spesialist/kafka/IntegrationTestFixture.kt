@@ -5,6 +5,7 @@ import no.nav.helse.modell.automatisering.stikkprøve.Stikkprøver
 import no.nav.helse.spesialist.application.Either
 import no.nav.helse.spesialist.application.InMemoryRepositoriesAndDaos
 import no.nav.helse.spesialist.application.MockForsikringsvurderingHenter
+import no.nav.helse.spesialist.application.TestEnvironmentToggles
 import no.nav.helse.spesialist.kafka.testfixtures.KafkaModuleTestRapidTestFixture
 
 class IntegrationTestFixture(
@@ -42,6 +43,7 @@ class IntegrationTestFixture(
                 },
             brukerrollehenter = { Either.Success(emptySet()) },
             forsikringsvurderingHenter = forsikringHenter,
+            environmentToggles = TestEnvironmentToggles(),
         ).also(KafkaModule::kobleOppRivers)
     }
 }

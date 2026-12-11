@@ -2,11 +2,11 @@ package no.nav.helse.spesialist.e2etests
 
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
-import no.nav.helse.bootstrap.EnvironmentToggles
 import no.nav.helse.modell.automatisering.stikkprøve.Stikkprøver
 import no.nav.helse.rapids_rivers.NaisEndpoints
 import no.nav.helse.rapids_rivers.ktorApplication
 import no.nav.helse.spesialist.api.testfixtures.ApiModuleIntegrationTestFixture
+import no.nav.helse.spesialist.application.TestEnvironmentToggles
 import no.nav.helse.spesialist.application.tilgangskontroll.tilgangsgrupperTilBrukerroller
 import no.nav.helse.spesialist.application.tilgangskontroll.tilgangsgrupperTilTilganger
 import no.nav.helse.spesialist.bootstrap.Configuration
@@ -41,6 +41,7 @@ object E2ETestApplikasjon {
     val tilgangsgrupperTilTilganger = tilgangsgrupperTilTilganger()
     val apiModuleIntegrationTestFixture = ApiModuleIntegrationTestFixture(mockOAuth2Server, tilgangsgrupperTilTilganger, tilgangsgrupperTilBrukerroller)
     val personPseudoidIntegrationTestFixture = PersonPseudoIdTestFixture("e2e-tests")
+    val environmentToggles = TestEnvironmentToggles()
     private val rapidApp = RapidApp()
     private val modules =
         rapidApp.start(
@@ -56,12 +57,7 @@ object E2ETestApplikasjon {
                     clientSpAvslagsdager = ClientSpAvslagsdagerModuleIntegrationTestFixture.moduleConfiguration,
                     db = DBTestFixture.database.dbModuleConfiguration,
                     kafka = KafkaModuleTestRapidTestFixture.moduleConfiguration,
-                    environmentToggles =
-                        object : EnvironmentToggles {
-                            override val kanBeslutteEgneSaker = false
-                            override val kanGodkjenneUtenBesluttertilgang = false
-                            override val devGcp = false
-                        },
+                    environmentToggles = environmentToggles,
                     stikkprøver =
                         object : Stikkprøver.Configuration {
                             override fun utsFlereArbeidsgivereFørstegangsbehandling(): Boolean = false
