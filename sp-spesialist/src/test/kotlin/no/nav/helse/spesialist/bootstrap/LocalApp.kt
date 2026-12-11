@@ -50,6 +50,7 @@ fun main() {
                         override val kanBeslutteEgneSaker = false
                         override val kanGodkjenneUtenBesluttertilgang = false
                         override val devGcp = false
+                        override val brukHarFullmaktBehov = false
                     },
                 stikkprøver =
                     object : Stikkprøver.Configuration {

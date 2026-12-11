@@ -151,6 +151,31 @@ object Testmeldingfabrikk {
             ),
         )
 
+    fun lagHarFullmaktløsning(
+        fødselsnummer: String,
+        harFullmakt: Boolean,
+        id: UUID = UUID.randomUUID(),
+        hendelseId: UUID = UUID.randomUUID(),
+        contextId: UUID = UUID.randomUUID(),
+        sti: List<Int> = listOf(1),
+    ): String =
+        nyHendelse(
+            id = id,
+            "behov",
+            mapOf(
+                "fødselsnummer" to fødselsnummer,
+                "@final" to true,
+                "@behov" to listOf("HarFullmakt"),
+                "contextId" to "$contextId",
+                "hendelseId" to "$hendelseId",
+                "sti" to sti,
+                "@løsning" to
+                    mapOf(
+                        "HarFullmakt" to mapOf("harFullmakt" to harFullmakt),
+                    ),
+            ),
+        )
+
     fun lagEndretSkjermetinfo(
         fødselsnummer: String,
         skjermet: Boolean,

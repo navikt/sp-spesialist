@@ -42,8 +42,8 @@ class MessageContextMeldingPubliserer(
         behov: List<Behov>,
         sti: List<Int>,
     ) {
-        val packet = behov.somJsonMessage(commandContextId, fødselsnummer, hendelseId, sti).toJson()
-        val behovNames = behov.map(Behov::behovName)
+        val packet = behov.somJsonMessage(commandContextId, fødselsnummer, hendelseId, sti, brukHarFullmaktBehov = false).toJson()
+        val behovNames = behov.map { it.behovName(brukHarFullmaktBehov = false) }
         loggInfo("Publiserer behov for $behovNames", "json" to packet)
         context.publish(fødselsnummer, packet)
     }

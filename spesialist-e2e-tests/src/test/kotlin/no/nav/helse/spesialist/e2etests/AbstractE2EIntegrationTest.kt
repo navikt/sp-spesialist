@@ -65,6 +65,7 @@ abstract class AbstractE2EIntegrationTest {
     protected val vergemålBehovLøser = finnLøserForDenneTesten<VergemålBehovLøser>()
     protected val egenAnsattBehovLøser = finnLøserForDenneTesten<EgenAnsattBehovLøser>()
     protected val fullmaktBehovLøser = finnLøserForDenneTesten<FullmaktBehovLøser>()
+    protected val harFullmaktBehovLøser = finnLøserForDenneTesten<HarFullmaktBehovLøser>()
     protected val grunnlagForLøpendeVilkårBehovLøser = finnLøserForDenneTesten<GrunnlagForLøpendeVilkårBehovLøser>()
 
     private inline fun <reified T : AbstractBehovLøser> finnLøserForDenneTesten() = behovLøserStub.finnLøser<T>(testContext.person.fødselsnummer)
@@ -231,6 +232,36 @@ abstract class AbstractE2EIntegrationTest {
             assertEquals(begrunnelser, begrunnelser.distinct())
             assertEquals(årsakerTilAvvist.toSet(), begrunnelser.toSet())
         }
+    }
+
+    protected fun assertBehovSendt(behov: String) {
+        val sendteBehov = sendteBehov()
+        assertTrue(behov in sendteBehov) { "Forventet at behovet $behov var sendt, sendte behov: $sendteBehov" }
+    }
+
+    protected fun assertBehovIkkeSendt(behov: String) {
+        val sendteBehov = sendteBehov()
+        assertFalse(behov in sendteBehov) { "Forventet at behovet $behov ikke var sendt, sendte behov: $sendteBehov" }
+    }
+
+    private fun sendteBehov() =
+        meldinger()
+            .filter { it["@event_name"].asString() == "behov" && !it.has("@løsning") }
+            .flatMap { melding -> melding["@behov"].toList().map { it.asString() } }
+
+    protected fun assertHarFullmakt(forventet: Boolean) {
+        val harFullmakt =
+            dbQuery.singleOrNull(
+                """
+                select v.har_fullmakter
+                from vergemal v
+                    inner join person p on p.id = v.person_ref
+                where p.fødselsnummer = :fodselsnummer
+                """.trimIndent(),
+                "fodselsnummer" to fødselsnummer(),
+            ) { it.boolean("har_fullmakter") }
+                ?: error("Finner ikke vergemål for fødselsnummer=${fødselsnummer()}")
+        assertEquals(forventet, harFullmakt)
     }
 
     protected fun assertGodkjenningsbehovIkkeBesvart() {
