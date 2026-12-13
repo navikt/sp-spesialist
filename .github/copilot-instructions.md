@@ -1,4 +1,4 @@
-# Copilot Instructions for helse-spesialist
+# Copilot Instructions for sp-spesialist
 
 ## What is this?
 
@@ -37,12 +37,12 @@ Docker (or Colima) is required for tests — database tests use Testcontainers w
 Onion architecture with strict dependency direction — outer layers depend inward only, never sideways or outward.
 
 ```
-spesialist-bootstrap                 ← App entry point, wires all modules together
+sp-spesialist                        ← App entry point, wires all modules together
   ├── spesialist-api                 ← REST endpoints (Ktor + OpenAPI)
   │     └── spesialist-api-schema    ← REST resource and response types
   ├── spesialist-kafka               ← Rapids & Rivers message handlers (40+ rivers)
   ├── spesialist-db                  ← PostgreSQL Repository and DAO implementations (Kotliquery)
-  │     └── spesialist-db-migrations ← Flyway migration scripts (SQL), builds as a self-contained runtime
+  │     └── db-migrations            ← Flyway migration scripts (SQL), builds as a self-contained runtime
   ├── spesialist-client-*            ← HTTP clients for external services (Spleis, KRR, Entra ID)
   └── spesialist-application         ← Commands, use cases, orchestration
         └── spesialist-domain        ← Pure domain model, no infrastructure dependencies
@@ -80,7 +80,7 @@ spesialist-bootstrap                 ← App entry point, wires all modules toge
 - Raw SQL via Kotliquery (no ORM) — use `@Language("SQL")` annotation on SQL strings
 - DAOs extend `HelseDao` base class with `asSQL()`, `insert()`, `list()`, `single()` helpers
 - `somDbArray()` converts collections to PostgreSQL `{}` array syntax
-- Migrations managed by Flyway in `spesialist-db-migrations`
+- Migrations managed by Flyway in `db-migrations`
 - `TransactionalSessionFactory` for transaction management
 
 ### Testing

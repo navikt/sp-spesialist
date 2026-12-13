@@ -1,9 +1,9 @@
 plugins {
-    id("no.nav.sykepenger.kotlin")
+    id("no.nav.sykepenger.gradle-plugins.kotlin")
 }
 
 dependencies {
-    testImplementation(project(":spesialist-bootstrap"))
+    testImplementation(project(":sp-spesialist"))
 
     testImplementation(libs.rapidsAndRivers)
     testImplementation(libs.rapidsAndRiversTest)

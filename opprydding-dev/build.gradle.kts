@@ -1,10 +1,9 @@
 plugins {
-    id("no.nav.sykepenger.deployable")
+    id("no.nav.sykepenger.gradle-plugins.deployable")
 }
 
 sykepengerDeployable {
     mainClass = "no.nav.helse.opprydding.AppKt"
-    imageName = "${rootProject.name}-opprydding-dev"
 }
 
 dependencies {
@@ -16,7 +15,7 @@ dependencies {
     implementation(libs.hikari)
     implementation(libs.bundles.logback)
 
-    testImplementation(project(":spesialist-db-migrations"))
+    testImplementation(project(":db-migrations"))
 
     testImplementation(libs.rapidsAndRiversTest)
 

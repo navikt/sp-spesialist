@@ -1,8 +1,10 @@
 # Spesialist
 
-![Bygg og deploy](https://github.com/navikt/helse-spesialist/actions/workflows/main-spesialist.yml/badge.svg)
+![Bygg og deploy](https://github.com/navikt/sp-spesialist/actions/workflows/main-sp-spesialist.yml/badge.svg)
 
 Backend for saksbehandlingen av sykepenger. Spesialist tar imot perioder som Spleis trenger godkjenning for, lager oppgaver til saksbehandlerne og gir Speil det den trenger for å vise saken og registrere hva saksbehandleren gjør.
+
+Imagene heter `sp-spesialist`, `sp-spesialist-opprydding-dev` og `sp-spesialist-db-migrations` etter repoet. Nais-applikasjonene heter av historiske grunner `spesialist`, `spesialist-opprydding-dev` og `spesialist-db-migrations`.
 
 ## Hva appen gjør
 
@@ -68,7 +70,7 @@ colima start
 
 ## Kjøre lokal Swagger UI
 
-- Kjør opp [LocalApp.kt](spesialist-bootstrap/src/test/kotlin/no/nav/helse/spesialist/bootstrap/LocalApp.kt) sin main-metode, det starter en lokal server.
+- Kjør opp [LocalApp.kt](sp-spesialist/src/test/kotlin/no/nav/helse/spesialist/bootstrap/LocalApp.kt) sin main-metode, det starter en lokal server.
 - Gå til http://localhost:8080/api/swagger i en nettleser
 - Søk etter "OAuth2-token" i oppstartsloggen, kopier tokenet som står under og lim det inn under "Authorize"-knappen i Swagger UI
 - Requests kan nå kjøres mot lokal instans via "Try it out"
@@ -85,7 +87,7 @@ colima start
 
 ## Spesialist-opprydding-dev
 
-En selvstendig app for å slette testpersoner, kjører kun i dev.
+En selvstendig app for å slette testpersoner, kjører kun i dev. Den bygges i modulen [opprydding-dev](opprydding-dev).
 
 Spleis-testdata fyrer av et kafka-event som spesialist-opprydding-dev lytter på og sletter testpersoner.
 

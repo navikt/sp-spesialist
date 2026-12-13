@@ -1,4 +1,4 @@
-rootProject.name = "spesialist"
+rootProject.name = "sp-spesialist-parent"
 include(
     "spesialist-domain",
     "spesialist-application",
@@ -15,11 +15,11 @@ include(
     ":clients:spesialist-client-personpseudoid",
     ":clients:spesialist-client-tilgangsmaskinen",
     "spesialist-valkey",
-    "spesialist-db-migrations",
+    "db-migrations",
     "spesialist-db",
     "spesialist-kafka",
-    "spesialist-opprydding-dev",
-    "spesialist-bootstrap",
+    "opprydding-dev",
+    "sp-spesialist",
     "spesialist-e2e-tests",
 )
 

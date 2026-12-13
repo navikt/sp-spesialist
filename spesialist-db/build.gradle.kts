@@ -1,10 +1,10 @@
 plugins {
-    id("no.nav.sykepenger.kotlin")
+    id("no.nav.sykepenger.gradle-plugins.kotlin")
     `java-test-fixtures`
 }
 
 dependencies {
-    api(project(":spesialist-db-migrations"))
+    api(project(":db-migrations"))
     api(project(":spesialist-application"))
 
     implementation(libs.kotliquery)

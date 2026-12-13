@@ -1,10 +1,9 @@
 plugins {
-    id("no.nav.sykepenger.deployable")
+    id("no.nav.sykepenger.gradle-plugins.deployable")
 }
 
 sykepengerDeployable {
     mainClass = "no.nav.helse.spesialist.db.migrations.AppKt"
-    imageName = "${rootProject.name}-db-migrations"
 }
 
 dependencies {

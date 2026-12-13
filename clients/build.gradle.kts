@@ -1,3 +1,3 @@
 plugins {
-    id("no.nav.sykepenger.module")
+    id("no.nav.sykepenger.gradle-plugins.module")
 }
