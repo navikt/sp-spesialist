@@ -4,5 +4,4 @@ interface EnvironmentToggles {
     val kanBeslutteEgneSaker: Boolean
     val kanGodkjenneUtenBesluttertilgang: Boolean
     val devGcp: Boolean
-    val brukHarFullmaktBehov: Boolean
 }

@@ -98,59 +98,6 @@ object Testmeldingfabrikk {
                 ),
         )
 
-    fun lagFullmaktløsningMedFullmakt(
-        fødselsnummer: String,
-        fom: LocalDate,
-        tom: LocalDate?,
-        sti: List<Int> = listOf(1),
-    ): String =
-        nyHendelse(
-            id = UUID.randomUUID(),
-            "behov",
-            mapOf(
-                "fødselsnummer" to fødselsnummer,
-                "@final" to true,
-                "@behov" to listOf("Fullmakt"),
-                "contextId" to "${UUID.randomUUID()}",
-                "hendelseId" to "${UUID.randomUUID()}",
-                "sti" to sti,
-                "@løsning" to
-                    mapOf(
-                        "Fullmakt" to
-                            listOf(
-                                mapOf(
-                                    "omraade" to listOf("SYK", "SYM"),
-                                    "gyldigFraOgMed" to fom,
-                                    "gyldigTilOgMed" to tom,
-                                ),
-                            ),
-                    ),
-            ),
-        )
-
-    fun lagFullmaktløsningUtenFullmakter(
-        fødselsnummer: String,
-        hendelseId: UUID = UUID.randomUUID(),
-        contextId: UUID = UUID.randomUUID(),
-        sti: List<Int> = listOf(1),
-    ): String =
-        nyHendelse(
-            id = UUID.randomUUID(),
-            "behov",
-            mapOf(
-                "fødselsnummer" to fødselsnummer,
-                "@final" to true,
-                "@behov" to listOf("Fullmakt"),
-                "contextId" to "$contextId",
-                "hendelseId" to "$hendelseId",
-                "sti" to sti,
-                "@løsning" to
-                    mapOf(
-                        "Fullmakt" to emptyList<Map<String, String>>(),
-                    ),
-            ),
-        )
-
     fun lagHarFullmaktløsning(
         fødselsnummer: String,
         harFullmakt: Boolean,
@@ -465,7 +412,7 @@ object Testmeldingfabrikk {
         mapOf(
             "@besvart" to LocalDateTime.now(),
             "@final" to true,
-            "@behov" to listOf("Vergemål", "Fullmakt"),
+            "@behov" to listOf("Vergemål", "HarFullmakt"),
             "hendelseId" to "$hendelseId",
             "contextId" to "$contextId",
             "sti" to sti,
@@ -474,7 +421,7 @@ object Testmeldingfabrikk {
             "@løsning" to
                 mapOf(
                     "Vergemål" to vergemål.toBody(),
-                    "Fullmakt" to emptyList<Map<String, String>>(),
+                    "HarFullmakt" to mapOf("harFullmakt" to false),
                 ),
         ),
     )

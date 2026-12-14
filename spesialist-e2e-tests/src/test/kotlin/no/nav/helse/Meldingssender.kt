@@ -500,7 +500,7 @@ class Meldingssender(
     ): UUID =
         newUUID.also { id ->
             val behov = testRapid.inspektør.siste("behov")
-            assertEquals(listOf("Vergemål", "Fullmakt"), behov["@behov"].toList().map { it.asString() })
+            assertEquals(listOf("Vergemål", "HarFullmakt"), behov["@behov"].toList().map { it.asString() })
             val contextId = UUID.fromString(behov["contextId"].asString())
             val hendelseId = UUID.fromString(behov["hendelseId"].asString())
 

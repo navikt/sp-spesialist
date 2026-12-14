@@ -64,7 +64,6 @@ abstract class AbstractE2EIntegrationTest {
     protected val hentEnhetBehovLøser = finnLøserForDenneTesten<HentEnhetBehovLøser>()
     protected val vergemålBehovLøser = finnLøserForDenneTesten<VergemålBehovLøser>()
     protected val egenAnsattBehovLøser = finnLøserForDenneTesten<EgenAnsattBehovLøser>()
-    protected val fullmaktBehovLøser = finnLøserForDenneTesten<FullmaktBehovLøser>()
     protected val harFullmaktBehovLøser = finnLøserForDenneTesten<HarFullmaktBehovLøser>()
     protected val grunnlagForLøpendeVilkårBehovLøser = finnLøserForDenneTesten<GrunnlagForLøpendeVilkårBehovLøser>()
 

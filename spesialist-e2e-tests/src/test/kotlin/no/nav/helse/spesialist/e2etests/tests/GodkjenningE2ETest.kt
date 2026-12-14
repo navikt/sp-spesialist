@@ -5,7 +5,6 @@ import no.nav.helse.spesialist.domain.testfixtures.lagOrganisasjonsnummer
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagFødselsnummer
 import no.nav.helse.spesialist.domain.tilgangskontroll.Brukerrolle
 import no.nav.helse.spesialist.e2etests.AbstractE2EIntegrationTest
-import no.nav.helse.spesialist.e2etests.behovløserstubs.FullmaktBehovLøser
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
@@ -118,7 +117,7 @@ class GodkjenningE2ETest : AbstractE2EIntegrationTest() {
     @Test
     fun `avbryter ikke saksbehandling ved fullmakt eller fremtidsfullmakt`() {
         vergemålBehovLøser.fremtidsfullmakter = listOf(mapOf("type" to "voksen"))
-        fullmaktBehovLøser.fullmakter = listOf(FullmaktBehovLøser.gyldigFullmakt())
+        harFullmaktBehovLøser.harFullmakt = true
 
         søknadOgGodkjenningbehovKommerInn()
 
@@ -126,14 +125,26 @@ class GodkjenningE2ETest : AbstractE2EIntegrationTest() {
     }
 
     @Test
-    fun `sender Fullmakt-behov når HarFullmakt-togglen er av`() {
-        fullmaktBehovLøser.fullmakter = listOf(FullmaktBehovLøser.gyldigFullmakt())
+    fun `sender HarFullmakt-behov og godkjenner når personen har fullmakt`() {
+        harFullmaktBehovLøser.harFullmakt = true
 
         søknadOgGodkjenningbehovKommerInn()
 
-        assertBehovSendt("Fullmakt")
-        assertBehovIkkeSendt("HarFullmakt")
+        assertBehovSendt("HarFullmakt")
+        assertBehovIkkeSendt("Fullmakt")
         assertHarFullmakt(true)
+        assertGodkjenningsbehovBesvart(godkjent = true, automatiskBehandlet = true)
+    }
+
+    @Test
+    fun `sender HarFullmakt-behov og godkjenner når personen ikke har fullmakt`() {
+        harFullmaktBehovLøser.harFullmakt = false
+
+        søknadOgGodkjenningbehovKommerInn()
+
+        assertBehovSendt("HarFullmakt")
+        assertBehovIkkeSendt("Fullmakt")
+        assertHarFullmakt(false)
         assertGodkjenningsbehovBesvart(godkjent = true, automatiskBehandlet = true)
     }
 

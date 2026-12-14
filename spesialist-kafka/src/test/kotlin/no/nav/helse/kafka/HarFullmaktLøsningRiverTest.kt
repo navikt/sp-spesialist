@@ -77,11 +77,4 @@ class HarFullmaktLøsningRiverTest {
         assertEquals(contextId, mottatt.contextId)
         assertEquals(listOf(1, 2), mottatt.sti)
     }
-
-    @Test
-    fun `tar ikke imot løsning på Fullmakt-behovet`() {
-        testRapid.sendTestMessage(Testmeldingfabrikk.lagFullmaktløsningUtenFullmakter(fødselsnummer))
-
-        assertTrue(mottatteLøsninger.isEmpty())
-    }
 }

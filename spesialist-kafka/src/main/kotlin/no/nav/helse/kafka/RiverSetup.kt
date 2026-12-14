@@ -7,7 +7,6 @@ import com.github.navikt.tbd_libs.rapids_and_rivers_api.MessageContext
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.MessageMetadata
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.RapidsConnection
 import io.micrometer.core.instrument.MeterRegistry
-import no.nav.helse.bootstrap.EnvironmentToggles
 import no.nav.helse.db.MeldingDuplikatkontrollDao
 import no.nav.helse.db.SessionFactory
 import no.nav.helse.mediator.MeldingMediator
@@ -28,7 +27,6 @@ class RiverSetup(
     sessionFactory: SessionFactory,
     versjonAvKode: String,
     forsikringsvurderingHenter: ForsikringsvurderingHenter,
-    environmentToggles: EnvironmentToggles,
 ) {
     private val rivers =
         listOf(
@@ -43,7 +41,6 @@ class RiverSetup(
             AdressebeskyttelseEndretRiver(mediator),
             EgenAnsattLøsningRiver(mediator),
             VergemålLøsningRiver(mediator),
-            FullmaktLøsningRiver(mediator),
             HarFullmaktLøsningRiver(mediator),
             ÅpneGosysOppgaverLøsningRiver(mediator),
             VurderingsmomenterLøsningRiver(mediator),
@@ -72,7 +69,7 @@ class RiverSetup(
             OvervåkOverstyringerRiver(sessionFactory),
             MeldingOmMeldingHåndtertRiver(sessionFactory),
             SpleisBehandlingskoblingRiver(),
-        ).map { DuplikatsjekkendeRiver(it, meldingDuplikatkontrollDao, sessionFactory, versjonAvKode, environmentToggles) }
+        ).map { DuplikatsjekkendeRiver(it, meldingDuplikatkontrollDao, sessionFactory, versjonAvKode) }
 
     fun registrerRivers(rapidsConnection: RapidsConnection) {
         val delegatedRapid =
@@ -113,7 +110,6 @@ class DuplikatsjekkendeRiver(
     private val meldingDuplikatkontrollDao: MeldingDuplikatkontrollDao,
     private val sessionFactory: SessionFactory,
     private val versjonAvKode: String,
-    private val environmentToggles: EnvironmentToggles,
 ) : SpesialistRiver by river {
     override fun onPacket(
         packet: JsonMessage,
@@ -139,7 +135,7 @@ class DuplikatsjekkendeRiver(
                     eventMetadata = EventMetadata(`@id` = packet["@id"].asUUID()),
                 )
             }
-            outbox.sendAlle(MessageContextMeldingPubliserer(context).medBehovnavnFraToggles(environmentToggles))
+            outbox.sendAlle(MessageContextMeldingPubliserer(context))
         } else {
             river.onPacket(packet, context, metadata, meterRegistry)
         }

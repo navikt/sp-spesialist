@@ -22,7 +22,7 @@ class BehovMessageBuilderTest {
     private val commandContextId: UUID = UUID.randomUUID()
     private val hendelseId: UUID = UUID.randomUUID()
 
-    private fun Behov.somJson() = listOf(this).somJsonMessage(commandContextId, fødselsnummer, hendelseId, listOf(1, 2, 3), brukHarFullmaktBehov = false).toJson()
+    private fun Behov.somJson() = listOf(this).somJsonMessage(commandContextId, fødselsnummer, hendelseId, listOf(1, 2, 3)).toJson()
 
     @Test
     fun `Personinfo-behov`() {
@@ -147,9 +147,9 @@ class BehovMessageBuilderTest {
     }
 
     @Test
-    fun `Fullmakt-behov`() {
+    fun `HarFullmakt-behov`() {
         val behov = Behov.Fullmakt.somJson()
-        behov.assertBehov("Fullmakt", emptyMap())
+        behov.assertBehov("HarFullmakt", emptyMap())
     }
 
     @Test

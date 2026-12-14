@@ -9,13 +9,12 @@ fun Collection<Behov>.somJsonMessage(
     fødselsnummer: String,
     hendelseId: UUID,
     sti: List<Int>,
-    brukHarFullmaktBehov: Boolean,
 ): JsonMessage =
     JsonMessage.newNeed(
-        behov = this.map { behov -> behov.behovName(brukHarFullmaktBehov) },
+        behov = this.map { behov -> behov.behovName() },
         map =
             this.associate {
-                it.behovName(brukHarFullmaktBehov) to it.detaljer()
+                it.behovName() to it.detaljer()
             } +
                 mapOf(
                     "fødselsnummer" to fødselsnummer,
@@ -25,7 +24,7 @@ fun Collection<Behov>.somJsonMessage(
                 ),
     )
 
-fun Behov.behovName(brukHarFullmaktBehov: Boolean) =
+fun Behov.behovName() =
     when (this) {
         is Behov.Arbeidsforhold -> "Arbeidsforhold"
 
@@ -33,7 +32,7 @@ fun Behov.behovName(brukHarFullmaktBehov: Boolean) =
 
         is Behov.Enhet -> "HentEnhet"
 
-        is Behov.Fullmakt -> if (brukHarFullmaktBehov) "HarFullmakt" else "Fullmakt"
+        is Behov.Fullmakt -> "HarFullmakt"
 
         is Behov.InntekterForSykepengegrunnlag -> "InntekterForSykepengegrunnlag"
 

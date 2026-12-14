@@ -44,7 +44,6 @@ class BehovLøserStub(
                 HentPersoninfoV2BehovLøser(person),
                 InntekterForSykepengegrunnlagBehovLøser(arbeidsgiver.organisasjonsnummer),
                 RisikovurderingBehovLøser(),
-                FullmaktBehovLøser(),
                 HarFullmaktBehovLøser(),
                 GrunnlagForLøpendeVilkårBehovLøser(),
                 VergemålBehovLøser(),

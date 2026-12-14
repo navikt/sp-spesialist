@@ -614,7 +614,7 @@ abstract class AbstractE2ETest : AbstractDatabaseTest() {
         when {
             !harOppdatertMetainfo -> assertEtterspurteBehov("HentPersoninfoV2")
             arbeidsgivereSomSkalLagres.size != lagredeArbeidsgivere.size -> assertEtterspurteBehov("Arbeidsgiverinformasjon")
-            else -> assertEtterspurteBehov("Vergemål", "Fullmakt")
+            else -> assertEtterspurteBehov("Vergemål", "HarFullmakt")
         }
     }
 
@@ -734,7 +734,7 @@ abstract class AbstractE2ETest : AbstractDatabaseTest() {
         fremtidsfullmakter: List<Testmeldingfabrikk.VergemålJson.Vergemål> = emptyList(),
         fullmakter: List<Testmeldingfabrikk.VergemålJson.Fullmakt> = emptyList(),
     ) {
-        assertEtterspurteBehov("Vergemål", "Fullmakt")
+        assertEtterspurteBehov("Vergemål", "HarFullmakt")
         sisteMeldingId =
             meldingssender.sendVergemålOgFullmaktløsning(
                 aktørId = aktørId,

@@ -10,7 +10,6 @@ import no.nav.helse.mediator.oppgave.OppgaveService
 import no.nav.helse.modell.automatisering.stikkprøve.Stikkprøver
 import no.nav.helse.spesialist.application.Either
 import no.nav.helse.spesialist.application.ForsikringsvurderingHenter
-import no.nav.helse.spesialist.application.TestEnvironmentToggles
 import no.nav.helse.spesialist.db.DBDaos
 import no.nav.helse.spesialist.db.TransactionalSessionFactory
 import javax.sql.DataSource
@@ -74,7 +73,6 @@ class TestMediator(
                 poisonPillDao = daos.poisonPillDao,
                 ignorerMeldingerForUkjentePersoner = false,
                 versjonAvKode = "1.0.0",
-                environmentToggles = TestEnvironmentToggles(),
             )
         RiverSetup(
             mediator = meldingMediator,
@@ -82,7 +80,6 @@ class TestMediator(
             sessionFactory = sessionFactory,
             versjonAvKode = "en_versjon",
             forsikringsvurderingHenter = forsikringsvurderingHenter,
-            environmentToggles = TestEnvironmentToggles(),
         ).registrerRivers(testRapid)
     }
 }

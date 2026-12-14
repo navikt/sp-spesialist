@@ -118,8 +118,6 @@ spec:
       value: "true"
     - name: TILLAT_GODKJENNING_AV_EGEN_SAK
       value: "true"
-    - name: BRUK_HAR_FULLMAKT_BEHOV
-      value: "true"
     - name: IGNORER_MELDINGER_FOR_UKJENTE_PERSONER
       value: "true"
     - name: EKSPONER_OPENAPI
