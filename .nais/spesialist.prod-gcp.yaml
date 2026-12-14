@@ -152,3 +152,5 @@ spec:
       value: "api://prod-fss.tbd.sparkel-sykepengeperioder-api/.default"
     - name: TILGANGSMASKINEN_SCOPE
       value: "api://prod-gcp.tilgangsmaskin.populasjonstilgangskontroll/.default"
+    - name: BRUK_HAR_FULLMAKT_BEHOV
+      value: "true"
