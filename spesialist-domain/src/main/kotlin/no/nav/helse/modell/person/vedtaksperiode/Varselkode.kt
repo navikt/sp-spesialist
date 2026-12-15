@@ -36,6 +36,7 @@ enum class Varselkode(
     SB_SØ_1("Sjekk endring av søknad"),
 
     RV_IV_2("Over 25% avvik"),
+    RV_IV_15("Tilkommen inntekt i foregående periode"),
     RV_OV_5("Den sykmeldte ser ikke ut til å ha opptjent ny rett til sykepenger etter § 8-12 og arbeidsgiver krever refusjon"),
     RV_SØ_8("Oppholdskravet må vurderes for dager med utlandsopphold."),
     ;

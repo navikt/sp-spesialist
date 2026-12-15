@@ -21,10 +21,14 @@ import no.nav.helse.spesialist.application.kommando.ApplicationTest
 import no.nav.helse.spesialist.application.logg.logg
 import no.nav.helse.spesialist.domain.*
 import no.nav.helse.spesialist.domain.saksbehandlerstans.SaksbehandlerStans
+import no.nav.helse.spesialist.domain.tilkommeninntekt.TilkommenInntekt
 import no.nav.helse.spesialist.domain.testfixtures.des
+import no.nav.helse.spesialist.domain.testfixtures.feb
 import no.nav.helse.spesialist.domain.testfixtures.jan
 import no.nav.helse.spesialist.domain.testfixtures.lagBehandling
 import no.nav.helse.spesialist.domain.testfixtures.lagVarsel
+import no.nav.helse.spesialist.domain.testfixtures.lagVedtaksperiode
+import no.nav.helse.spesialist.domain.testfixtures.mar
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagPerson
 import no.nav.helse.spesialist.domain.testfixtures.testdata.lagSaksbehandler
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -32,6 +36,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.node.JsonNodeFactory
+import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -403,6 +408,163 @@ internal class AutomatiseringTest : ApplicationTest() {
         blirManuellOppgave(yrkesaktivitetstype = Yrkesaktivitetstype.SELVSTENDIG, periodetype = FØRSTEGANGSBEHANDLING)
     }
 
+    @Test
+    fun `tilkommen inntekt i foregående periode gir varsel og hindrer automatisering`() {
+        lagTilkommenInntekt(periode = Periode(10 jan 2018, 20 jan 2018))
+        blirManuellOppgaveMedFeilOgVarsel(
+            gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018),
+            problems = listOf("Tilkommen inntekt i foregående periode"),
+            varselkode = Varselkode.RV_IV_15,
+        )
+    }
+
+    @Test
+    fun `tilkommen inntekt som fortsetter fra foregående periode inn i gjeldende periode gir varsel`() {
+        lagTilkommenInntekt(periode = Periode(25 jan 2018, 10 feb 2018))
+        blirManuellOppgaveMedFeilOgVarsel(
+            gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018),
+            problems = listOf("Tilkommen inntekt i foregående periode"),
+            varselkode = Varselkode.RV_IV_15,
+        )
+    }
+
+    @Test
+    fun `tilkommen inntekt bare i gjeldende periode gir ikke varsel`() {
+        lagTilkommenInntekt(periode = Periode(5 feb 2018, 10 feb 2018))
+        val gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018)
+        blirAutomatiskBehandlet(gjeldendeBehandling = gjeldendeBehandling)
+        assertEquals(emptyList<Varsel>(), sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id))
+    }
+
+    @Test
+    fun `tilkommen inntekt i tidligere periode som ikke er foregående periode gir ikke varsel`() {
+        lagTilkommenInntekt(periode = Periode(10 jan 2018, 20 jan 2018))
+        val gjeldendeBehandling = enBehandling(fom = 1 mar 2018, tom = 31 mar 2018, skjæringstidspunkt = 1 jan 2018)
+        blirAutomatiskBehandlet(gjeldendeBehandling = gjeldendeBehandling)
+        assertEquals(emptyList<Varsel>(), sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id))
+    }
+
+    @Test
+    fun `tilkommen inntekt i foregående periode gir varsel selv om det finnes eldre perioder`() {
+        lagTilkommenInntekt(periode = Periode(10 feb 2018, 20 feb 2018))
+        blirManuellOppgaveMedFeilOgVarsel(
+            gjeldendeBehandling = enBehandling(fom = 1 mar 2018, tom = 31 mar 2018, skjæringstidspunkt = 1 jan 2018),
+            problems = listOf("Tilkommen inntekt i foregående periode"),
+            varselkode = Varselkode.RV_IV_15,
+        )
+    }
+
+    @Test
+    fun `førstegangsbehandling uten foregående periode gir ikke varsel`() {
+        lagTilkommenInntekt(periode = Periode(10 jan 2018, 20 jan 2018))
+        val gjeldendeBehandling = enBehandling(fom = 1 jan 2017, tom = 31 jan 2017, skjæringstidspunkt = 1 jan 2017)
+        blirAutomatiskBehandlet(gjeldendeBehandling = gjeldendeBehandling)
+        assertEquals(emptyList<Varsel>(), sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id))
+    }
+
+    @Test
+    fun `tilkommen inntekt på siste dag i foregående periode gir varsel`() {
+        lagTilkommenInntekt(periode = Periode(31 jan 2018, 31 jan 2018))
+        blirManuellOppgaveMedFeilOgVarsel(
+            gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018),
+            problems = listOf("Tilkommen inntekt i foregående periode"),
+            varselkode = Varselkode.RV_IV_15,
+        )
+    }
+
+    @Test
+    fun `alle perioder som slutter sist før gjeldende periode regnes som foregående på tvers av arbeidsgivere`() {
+        // AG1 har januar splittet i to søknader, AG2 (behandling1 fra oppsettet) har hele januar
+        lagreAnnenBehandling(fom = 1 jan 2018, tom = 15 jan 2018, skjæringstidspunkt = 1 jan 2018)
+        lagreAnnenBehandling(fom = 16 jan 2018, tom = 31 jan 2018, skjæringstidspunkt = 1 jan 2018)
+        lagTilkommenInntekt(periode = Periode(3 jan 2018, 8 jan 2018))
+        blirManuellOppgaveMedFeilOgVarsel(
+            gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018),
+            problems = listOf("Tilkommen inntekt i foregående periode"),
+            varselkode = Varselkode.RV_IV_15,
+        )
+    }
+
+    @Test
+    fun `tilkommen inntekt før foregående periode gir ikke varsel når perioder for ulike arbeidsgivere overlapper`() {
+        // AG1 1.–20. jan med tilkommen inntekt, AG2 15.–31. jan er foregående periode for AG2 i februar
+        lagreAnnenBehandling(fom = 1 jan 2019, tom = 20 jan 2019, skjæringstidspunkt = 1 jan 2019)
+        lagreAnnenBehandling(fom = 15 jan 2019, tom = 31 jan 2019, skjæringstidspunkt = 1 jan 2019)
+        lagTilkommenInntekt(periode = Periode(5 jan 2019, 10 jan 2019))
+        val gjeldendeBehandling = enBehandling(fom = 1 feb 2019, tom = 28 feb 2019, skjæringstidspunkt = 1 jan 2019)
+        blirAutomatiskBehandlet(gjeldendeBehandling = gjeldendeBehandling)
+        assertEquals(emptyList<Varsel>(), sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id))
+    }
+
+    private fun lagreAnnenBehandling(
+        fom: LocalDate,
+        tom: LocalDate,
+        skjæringstidspunkt: LocalDate,
+    ) {
+        val vedtaksperiode = lagVedtaksperiode(identitetsnummer = person.id).also { sessionContext.vedtaksperiodeRepository.lagre(it) }
+        sessionContext.behandlingRepository.lagre(
+            lagBehandling(vedtaksperiodeId = vedtaksperiode.id, fom = fom, tom = tom, skjæringstidspunkt = skjæringstidspunkt),
+        )
+    }
+
+    @Test
+    fun `tilkommen inntekt med annet skjæringstidspunkt gir ikke varsel`() {
+        lagTilkommenInntekt(periode = Periode(10 jan 2018, 20 jan 2018))
+        val gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 feb 2018)
+        blirAutomatiskBehandlet(gjeldendeBehandling = gjeldendeBehandling)
+        assertEquals(emptyList<Varsel>(), sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id))
+    }
+
+    @Test
+    fun `fjernet tilkommen inntekt gir ikke varsel`() {
+        lagTilkommenInntekt(periode = Periode(10 jan 2018, 20 jan 2018), fjernet = true)
+        val gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018)
+        blirAutomatiskBehandlet(gjeldendeBehandling = gjeldendeBehandling)
+        assertEquals(emptyList<Varsel>(), sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id))
+    }
+
+    @Test
+    fun `reaktiverer inaktivt varsel om tilkommen inntekt i stedet for å opprette nytt`() {
+        lagTilkommenInntekt(periode = Periode(10 jan 2018, 20 jan 2018))
+        val gjeldendeBehandling = enBehandling(fom = 1 feb 2018, tom = 28 feb 2018, skjæringstidspunkt = 1 jan 2018)
+        val eksisterendeVarsel = Varsel.nytt(gjeldendeBehandling.id, gjeldendeBehandling.spleisBehandlingId, Varselkode.RV_IV_15)
+        eksisterendeVarsel.deaktiver()
+        sessionContext.varselRepository.lagre(eksisterendeVarsel)
+
+        blirManuellOppgave(gjeldendeBehandling = gjeldendeBehandling)
+
+        val varsler = sessionContext.varselRepository.finnVarslerFor(gjeldendeBehandling.id)
+        assertEquals(1, varsler.size)
+        assertEquals(eksisterendeVarsel.id, varsler.single().id)
+        assertEquals(Varsel.Status.AKTIV, varsler.single().status)
+    }
+
+    private fun lagTilkommenInntekt(
+        periode: Periode,
+        fjernet: Boolean = false,
+    ) {
+        val saksbehandlerIdent = lagSaksbehandler().ident
+        val tilkommenInntekt =
+            TilkommenInntekt.ny(
+                identitetsnummer = person.id,
+                saksbehandlerIdent = saksbehandlerIdent,
+                notatTilBeslutter = "notat",
+                totrinnsvurderingId = TotrinnsvurderingId(1),
+                organisasjonsnummer = "999999999",
+                periode = periode,
+                periodebeløp = BigDecimal("10000"),
+                ekskluderteUkedager = emptySet(),
+            )
+        if (fjernet) {
+            tilkommenInntekt.fjern(
+                saksbehandlerIdent = saksbehandlerIdent,
+                notatTilBeslutter = "fjernet",
+                totrinnsvurderingId = TotrinnsvurderingId(1),
+            )
+        }
+        sessionContext.tilkommenInntektRepository.lagre(tilkommenInntekt)
+    }
+
     private fun assertKanIkkeAutomatiseres(resultat: Automatiseringsresultat) {
         logg.info("Fikk resultat $resultat")
         assertTrue(
@@ -506,7 +668,14 @@ internal class AutomatiseringTest : ApplicationTest() {
     private fun blirAutomatiskBehandlet(
         utbetaling: Utbetaling = enUtbetaling(),
         yrkesaktivitetstype: Yrkesaktivitetstype = Yrkesaktivitetstype.ARBEIDSTAKER,
-    ) = assertKanAutomatiseres(forsøkAutomatisering(utbetaling = utbetaling, yrkesaktivitetstype = yrkesaktivitetstype))
+        gjeldendeBehandling: Behandling = enBehandling(yrkesaktivitetstype = yrkesaktivitetstype),
+    ) = assertKanAutomatiseres(
+        forsøkAutomatisering(
+            utbetaling = utbetaling,
+            yrkesaktivitetstype = yrkesaktivitetstype,
+            gjeldendeBehandling = gjeldendeBehandling,
+        ),
+    )
 
     private fun blirManuellOppgaveMedFeilOgVarsel(
         utbetaling: Utbetaling = enUtbetaling(),

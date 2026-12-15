@@ -21,6 +21,7 @@ import no.nav.helse.modell.vedtaksperiode.Yrkesaktivitetstype
 import no.nav.helse.spesialist.application.logg.logg
 import no.nav.helse.spesialist.domain.Behandling
 import no.nav.helse.spesialist.domain.Identitetsnummer
+import no.nav.helse.spesialist.domain.Periode
 import no.nav.helse.spesialist.domain.TotrinnsvurderingTilstand.GODKJENT
 import no.nav.helse.spesialist.domain.Varsel.Companion.forhindrerAutomatisering
 import no.nav.helse.spesialist.domain.Varsel.Companion.reaktiverEksisterendeEllerOpprettNytt
@@ -218,6 +219,14 @@ internal class Automatisering(
             sessionContext.saksbehandlerStansRepository.finnAktiv(Identitetsnummer.fraString(fødselsnummer))?.erStanset ?: false
         val varsler = sessionContext.varselRepository.finnVarslerFor(behandlingspakke.map { it.id })
         val forhindrerAutomatisering = varsler.forhindrerAutomatisering()
+        val harTilkommenInntektIForegåendePeriode =
+            harTilkommenInntektIForegåendePeriode(fødselsnummer, behandlingspakke, gjeldendeBehandling)
+        if (harTilkommenInntektIForegåendePeriode) {
+            varsler
+                .filter { it.behandlingUnikId == gjeldendeBehandling.id }
+                .reaktiverEksisterendeEllerOpprettNytt(Varselkode.RV_IV_15, gjeldendeBehandling)
+                ?.also { sessionContext.varselRepository.lagre(it) }
+        }
         val harVergemål = sessionContext.vergemålDao.harVergemål(fødselsnummer) ?: false
         val tilhørerUtlandsenhet = erEnhetUtland(sessionContext.personDao.finnEnhetId(fødselsnummer))
         val antallÅpneGosysoppgaver = sessionContext.åpneGosysOppgaverDao.antallÅpneOppgaver(fødselsnummer)
@@ -233,6 +242,7 @@ internal class Automatisering(
             validering("Gjelder selvstendig næring") { !selvstendigNæringsdrivendeFGB },
             risikovurdering,
             validering("Automatisering stanset av saksbehandler") { !automatiseringStansetAvSaksbehandler },
+            validering("Tilkommen inntekt i foregående periode") { !harTilkommenInntektIForegåendePeriode },
             validering("Unntatt fra automatisk godkjenning") { veilederStans == null },
             validering("Har varsler") { !forhindrerAutomatisering },
             validering("Det finnes åpne oppgaver på sykepenger i Gosys") {
@@ -245,6 +255,21 @@ internal class Automatisering(
             validering("Perioden skal til totrinnskontroll") { !harKravOmTotrinnsvurdering },
             IkkeAutomatiserNåddMaksdatoOgRefusjonAG(maksdato, tags, gjeldendeBehandling, sessionContext.varselRepository),
         )
+    }
+
+    // Godkjente perioder uten tilkommen inntekt slipper gjennom de etterfølgende periodene
+    private fun harTilkommenInntektIForegåendePeriode(
+        fødselsnummer: String,
+        behandlingspakke: Set<Behandling>,
+        gjeldendeBehandling: Behandling,
+    ): Boolean {
+        val tidligereBehandlinger = behandlingspakke.filter { it.tom < gjeldendeBehandling.fom }
+        val sisteTom = tidligereBehandlinger.maxOfOrNull { it.tom } ?: return false
+        val foregåendePerioder = tidligereBehandlinger.filter { it.tom == sisteTom }.map { Periode(it.fom, it.tom) }
+        return sessionContext.tilkommenInntektRepository
+            .finnAlleForIdentitetsnummer(Identitetsnummer.fraString(fødselsnummer))
+            .filterNot { it.fjernet }
+            .any { it.periode overlapperEnAv foregåendePerioder }
     }
 
     private fun valider(vararg valideringer: AutomatiseringValidering) =
