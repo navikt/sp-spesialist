@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-flyway = "13.13.0"
+flyway = "13.14.0"
 kotlinx-coroutines = "1.11.0"
 rapidsAndRivers = "2026120808331796715208"
 tbdLibs = "20261213.0952"
@@ -54,7 +54,7 @@ micrometer-prometheus = "io.micrometer:micrometer-registry-prometheus:1.18.0"
 mockk = "io.mockk:mockk:1.14.13"
 mockOauth2Server = "no.nav.security:mock-oauth2-server:8.0.1"
 opentelemetry-instrumentation-annotations = 'io.opentelemetry.instrumentation:opentelemetry-instrumentation-annotations:2.34.0'
-nimbus-joseJwt = "com.nimbusds:nimbus-jose-jwt:10.11"
+nimbus-joseJwt = "com.nimbusds:nimbus-jose-jwt:10.11.1"
 postgresJdbcDriver = "org.postgresql:postgresql:42.7.15"
 postgresSocketFactory = "com.google.cloud.sql:postgres-socket-factory:1.31.2"
 
