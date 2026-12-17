@@ -75,7 +75,7 @@ class PostForkastingBehandlerIntegrationTest {
         val funnetOppgave = oppgaveRepository.finnOrNull(oppgave.id)
         val reservasjon = integrationTestFixture.sessionContext.reservasjonDao.hentReservasjonFor(person.id.value)
         assertEquals(HttpStatusCode.NoContent.value, response.status)
-        assertEquals(Varsel.Status.AVVIST, funnetVarsel?.status)
+        assertEquals(Varsel.Status.AKTIV, funnetVarsel?.status)
         assertEquals(TotrinnsvurderingTilstand.GODKJENT, funnetTotrinnsvurdering?.tilstand)
         assertEquals(Oppgave.Tilstand.AvventerSystem, funnetOppgave?.tilstand)
         assertEquals(false, funnetOppgave?.egenskaper?.contains(Egenskap.PÅ_VENT))
@@ -314,53 +314,6 @@ class PostForkastingBehandlerIntegrationTest {
               "status": 400,
               "title": "Totrinnsvurdering er sendt til beslutter, saken må returneres til saksbehandler før den kan kastes ut",
               "code": "TOTRINNSVURDERING_SENDT_TIL_BESLUTTER"
-            }
-            """.trimIndent(),
-            response.bodyAsJsonNode!!,
-        )
-    }
-
-    @Test
-    fun `gir internal server error dersom det ikke finnes noen definisjon for varselet`() {
-        // Given:
-        val person = lagPerson().also(sessionContext.personRepository::lagre)
-        val vedtaksperiode = lagVedtaksperiode(identitetsnummer = person.id)
-        val behandling = lagBehandling(vedtaksperiodeId = vedtaksperiode.id)
-        val saksbehandler = lagSaksbehandler()
-        val godkjenningsbehov = lagGodkjenningsbehov(behandling, vedtaksperiode)
-        val oppgave = lagOppgave(behandling.spleisBehandlingId!!, godkjenningsbehov.id)
-        val totrinnsvurdering = Totrinnsvurdering.ny(fødselsnummer = person.id.value)
-        val varsel = lagVarsel(behandlingUnikId = behandling.id, spleisBehandlingId = behandling.spleisBehandlingId)
-
-        saksbehandlerRepository.lagre(saksbehandler)
-        vedtaksperiodeRepository.lagre(vedtaksperiode)
-        behandlingRepository.lagre(behandling)
-        meldingDao.lagre(godkjenningsbehov)
-        varselRepository.lagre(varsel)
-        oppgaveRepository.lagre(oppgave)
-        totrinnsvurderingRepository.lagre(totrinnsvurdering)
-
-        // When:
-        val response =
-            integrationTestFixture.post(
-                url = "/api/behandlinger/${behandling.spleisBehandlingId?.value}/forkasting",
-                body = """
-                {
-                  "årsak": "En årsak",
-                  "begrunnelser": ["Begrunnelse 1", "Begrunnelse 2"],
-                  "kommentar": "En kommentar"
-                }""",
-                saksbehandler = saksbehandler,
-            )
-
-        // Then:
-        assertEquals(HttpStatusCode.InternalServerError.value, response.status)
-        assertJsonEquals(
-            """
-            {
-              "type": "about:blank",
-              "status": 500,
-              "title": "Internal Server Error"
             }
             """.trimIndent(),
             response.bodyAsJsonNode!!,

@@ -4,6 +4,7 @@ import no.nav.helse.db.SessionContext
 import no.nav.helse.mediator.Kommandostarter
 import no.nav.helse.mediator.meldinger.Vedtaksperiodemelding
 import no.nav.helse.modell.kommando.*
+import no.nav.helse.spesialist.domain.Behandling
 import no.nav.helse.spesialist.domain.Identitetsnummer
 import no.nav.helse.spesialist.domain.Opptegnelse
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
@@ -35,6 +36,7 @@ class VedtaksperiodeForkastet(
         sessionContext: SessionContext,
     ) {
         val vedtaksperiode = sessionContext.vedtaksperiodeRepository.finnOrNull(VedtaksperiodeId(vedtaksperiodeId)) ?: return
+        val gjeldendeBehandling = sessionContext.behandlingRepository.finnNyesteForVedtaksperiode(vedtaksperiode.id)
         vedtaksperiode.forkast()
         sessionContext.vedtaksperiodeRepository.lagre(vedtaksperiode)
 
@@ -43,6 +45,7 @@ class VedtaksperiodeForkastet(
                 identitetsnummer = Identitetsnummer.fraString(fødselsnummer),
                 vedtaksperiodeId = VedtaksperiodeId(vedtaksperiodeId),
                 spleisBehandlingId = spleisBehandlingId,
+                gjeldendeBehandling = gjeldendeBehandling,
             )
         }
     }
@@ -54,9 +57,15 @@ class VedtaksperiodeForkastetCommand(
     val identitetsnummer: Identitetsnummer,
     val vedtaksperiodeId: VedtaksperiodeId,
     val spleisBehandlingId: SpleisBehandlingId?,
+    val gjeldendeBehandling: Behandling?,
 ) : MacroCommand() {
     override val commands: List<Command> =
         listOf(
+            AvvisVarslerCommand(
+                identitetsnummer = identitetsnummer,
+                vedtaksperiodeId = vedtaksperiodeId,
+                behandling = gjeldendeBehandling,
+            ),
             AvbrytOppgaveCommand(
                 identitetsnummer = identitetsnummer,
                 vedtaksperiodeId = vedtaksperiodeId,

@@ -3,8 +3,9 @@ package no.nav.helse.spesialist.application
 import no.nav.helse.db.BehandlingRepository
 import no.nav.helse.spesialist.domain.*
 
-class InMemoryBehandlingRepository :
-    AbstractInMemoryRepository<BehandlingUnikId, Behandling>(),
+class InMemoryBehandlingRepository(
+    private val vedtaksperiodeRepository: VedtaksperiodeRepository,
+) : AbstractInMemoryRepository<BehandlingUnikId, Behandling>(),
     BehandlingRepository {
     override fun finnOrNull(id: SpleisBehandlingId): Behandling? = alle().firstOrNull { it.spleisBehandlingId == id }
 
@@ -16,7 +17,10 @@ class InMemoryBehandlingRepository :
             .filter { it.skjæringstidspunkt.isEqual(behandling.skjæringstidspunkt) }
             .toSet()
 
-    override fun finnNyesteForVedtaksperiode(vedtaksperiodeId: VedtaksperiodeId): Behandling? = alle().lastOrNull { it.vedtaksperiodeId == vedtaksperiodeId }
+    override fun finnNyesteForVedtaksperiode(vedtaksperiodeId: VedtaksperiodeId): Behandling? =
+        alle().lastOrNull {
+            it.vedtaksperiodeId == vedtaksperiodeId && vedtaksperiodeRepository.finnOrNull(vedtaksperiodeId)?.forkastet != true
+        }
 
     override fun finnAlle(identitetsnummer: Identitetsnummer): List<Behandling> = alle()
 

@@ -3,7 +3,6 @@ package no.nav.helse.spesialist.api.rest.behandlinger
 import io.ktor.http.HttpStatusCode
 import no.nav.helse.db.SessionContext
 import no.nav.helse.modell.melding.OppgaveOppdatert
-import no.nav.helse.modell.melding.VarselEndret
 import no.nav.helse.modell.melding.VedtaksperiodeAvvistManuelt
 import no.nav.helse.spesialist.api.rest.ApiErrorCode
 import no.nav.helse.spesialist.api.rest.ApiForkastingRequest
@@ -26,10 +25,6 @@ import no.nav.helse.spesialist.domain.Saksbehandler
 import no.nav.helse.spesialist.domain.SpleisBehandlingId
 import no.nav.helse.spesialist.domain.Totrinnsvurdering
 import no.nav.helse.spesialist.domain.TotrinnsvurderingTilstand
-import no.nav.helse.spesialist.domain.Varsel
-import no.nav.helse.spesialist.domain.Varseldefinisjon
-import no.nav.helse.spesialist.domain.Vedtaksperiode
-import no.nav.helse.spesialist.domain.VedtaksperiodeId
 import no.nav.helse.spesialist.domain.oppgave.Oppgave
 import java.time.LocalDateTime
 
@@ -45,14 +40,13 @@ class PostForkastingBehandler : PostBehandler<Behandlinger.BehandlingId.Forkasti
             spleisBehandlingId = SpleisBehandlingId(resource.parent.behandlingId),
             behandlingIkkeFunnet = { BEHANDLING_IKKE_FUNNET },
             manglerTilgangTilPerson = { MANGLER_TILGANG_TIL_PERSON },
-        ) { behandling, vedtaksperiode, person ->
-            behandleForBehandling(request, behandling, vedtaksperiode, person, kallKontekst)
+        ) { behandling, _, person ->
+            behandleForBehandling(request, behandling, person, kallKontekst)
         }
 
     private fun behandleForBehandling(
         request: ApiForkastingRequest,
         behandling: Behandling,
-        vedtaksperiode: Vedtaksperiode,
         person: Person,
         kallKontekst: KallKontekst,
     ): RestResponse<Unit, ApiPostForkastingErrorCode> {
@@ -82,27 +76,6 @@ class PostForkastingBehandler : PostBehandler<Behandlinger.BehandlingId.Forkasti
 
         kallKontekst.transaksjon.reservasjonDao.reserverPerson(kallKontekst.saksbehandler.id.value, person.id.value)
 
-        val varsler = kallKontekst.transaksjon.varselRepository.finnVarslerFor(listOf(behandling.id))
-        varsler
-            .filter {
-                it.kanAvvises()
-            }.onEach {
-                val gammelStatus = it.status
-                it.avvis()
-                val varseldefinisjon =
-                    kallKontekst.transaksjon.varseldefinisjonRepository.finnGjeldendeForOrNull(it.kode)
-                        ?: error("Varsel mangler varseldefinisjon")
-                kallKontekst.outbox.leggTilAvvistVarsel(
-                    gammelStatus = gammelStatus,
-                    varsel = it,
-                    vedtaksperiodeId = vedtaksperiode.id,
-                    spleisBehandlingId = behandling.spleisBehandlingId!!,
-                    identitetsnummer = person.id,
-                    varseldefinisjon = varseldefinisjon,
-                )
-            }.let { avvisteVarsler ->
-                kallKontekst.transaksjon.varselRepository.lagre(avvisteVarsler)
-            }
         byttTilstandOgPubliserMeldinger(
             identitetsnummer = person.id,
             behandling = behandling,
@@ -119,30 +92,6 @@ class PostForkastingBehandler : PostBehandler<Behandlinger.BehandlingId.Forkasti
         loggInfo("Forkastet behandling")
 
         return RestResponse.NoContent()
-    }
-
-    private fun Outbox.leggTilAvvistVarsel(
-        gammelStatus: Varsel.Status,
-        varsel: Varsel,
-        vedtaksperiodeId: VedtaksperiodeId,
-        spleisBehandlingId: SpleisBehandlingId,
-        identitetsnummer: Identitetsnummer,
-        varseldefinisjon: Varseldefinisjon,
-    ) {
-        leggTil(
-            identitetsnummer = identitetsnummer,
-            hendelse =
-                VarselEndret(
-                    vedtaksperiodeId = vedtaksperiodeId.value,
-                    behandlingIdForBehandlingSomBleGodkjent = spleisBehandlingId.value,
-                    varselId = varsel.id.value,
-                    varseltittel = varseldefinisjon.tittel,
-                    varselkode = varsel.kode,
-                    forrigeStatus = gammelStatus.name,
-                    gjeldendeStatus = varsel.status.name,
-                ),
-            årsak = "varsel avvist",
-        )
     }
 
     private fun byttTilstandOgPubliserMeldinger(
