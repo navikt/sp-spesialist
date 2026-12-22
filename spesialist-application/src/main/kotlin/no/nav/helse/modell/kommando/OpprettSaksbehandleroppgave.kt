@@ -247,7 +247,7 @@ internal class OpprettSaksbehandleroppgave(
     private fun MutableSet<Egenskap>.medlemskap(
         varsler: List<Varsel>,
     ) {
-        if (varsler.any { it.erVarselOmMedlemskap() }) add(MEDLEMSKAP)
+        if (varsler.any { it.erVarselOmMedlemskap() || it.erVarselOmMedlemskapIkkeOppfylt() }) add(MEDLEMSKAP)
     }
 
     private fun MutableSet<Egenskap>.manglerIM(

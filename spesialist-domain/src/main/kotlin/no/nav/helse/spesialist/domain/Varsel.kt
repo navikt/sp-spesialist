@@ -52,6 +52,8 @@ class Varsel private constructor(
 
     fun erVarselOmMedlemskap(): Boolean = this.kode == "RV_MV_1"
 
+    fun erVarselOmMedlemskapIkkeOppfylt(): Boolean = this.kode == "RV_MV_2"
+
     fun erVarselOmManglendeInntektsmelding(): Boolean = this.kode == "RV_IV_10"
 
     fun erVarselOmNegativtBeløp(): Boolean = this.kode == "RV_UT_23"

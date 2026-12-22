@@ -40,6 +40,15 @@ internal class VurderBehovForTotrinnskontrollTest : ApplicationTest() {
     }
 
     @Test
+    fun `Oppretter ikke totrinnsvurdering dersom vedtaksperioden har varsel om at medlemskap ikke er oppfylt`() {
+        behandling1.nyttVarsel("RV_MV_2")
+        every { oppgaveService.harFerdigstiltOppgave(vedtaksperiode2.id.value) } returns false
+
+        assertTrue(command().execute(commandContext, sessionContext, outbox))
+        assertEquals(0, sessionContext.totrinnsvurderingRepository.alle().size)
+    }
+
+    @Test
     fun `Oppretter totrinssvurdering dersom vedtaksperioden har varsel for manglende inntektsmelding, og ikke har hatt oppgave som har vært ferdigstilt før`() {
         behandling1.nyttVarsel("RV_IV_10")
         every { oppgaveService.harFerdigstiltOppgave(vedtaksperiode2.id.value) } returns false

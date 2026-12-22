@@ -36,6 +36,7 @@ import no.nav.helse.spesialist.domain.oppgave.Egenskap.FORTROLIG_ADRESSE
 import no.nav.helse.spesialist.domain.oppgave.Egenskap.GRUNNBELØPSREGULERING
 import no.nav.helse.spesialist.domain.oppgave.Egenskap.HASTER
 import no.nav.helse.spesialist.domain.oppgave.Egenskap.INGEN_UTBETALING
+import no.nav.helse.spesialist.domain.oppgave.Egenskap.MEDLEMSKAP
 import no.nav.helse.spesialist.domain.oppgave.Egenskap.PÅ_VENT
 import no.nav.helse.spesialist.domain.oppgave.Egenskap.RETUR
 import no.nav.helse.spesialist.domain.oppgave.Egenskap.REVURDERING
@@ -279,6 +280,34 @@ internal class OpprettSaksbehandleroppgaveTest : ApplicationTest() {
             EN_ARBEIDSGIVER,
             FORSTEGANGSBEHANDLING,
             TILBAKEDATERT,
+            ARBEIDSTAKER,
+        )
+    }
+
+    @Test
+    fun `oppretter oppgave med egenskap medlemskap dersom det finnes varsel om å vurdere medlemskap`() {
+        behandling1.nyttVarsel("RV_MV_1")
+        assertTrue(command.execute(context, sessionContext, outbox))
+        assertForventedeEgenskaper(
+            SØKNAD,
+            INGEN_UTBETALING,
+            EN_ARBEIDSGIVER,
+            FORSTEGANGSBEHANDLING,
+            MEDLEMSKAP,
+            ARBEIDSTAKER,
+        )
+    }
+
+    @Test
+    fun `oppretter oppgave med egenskap medlemskap dersom det finnes varsel om at medlemskap ikke er oppfylt`() {
+        behandling1.nyttVarsel("RV_MV_2")
+        assertTrue(command.execute(context, sessionContext, outbox))
+        assertForventedeEgenskaper(
+            SØKNAD,
+            INGEN_UTBETALING,
+            EN_ARBEIDSGIVER,
+            FORSTEGANGSBEHANDLING,
+            MEDLEMSKAP,
             ARBEIDSTAKER,
         )
     }
