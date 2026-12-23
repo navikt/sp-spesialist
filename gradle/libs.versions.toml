@@ -1,6 +1,6 @@
 [versions]
 kotlin = "2.5.0"
-flyway = "13.14.0"
+flyway = "13.15.0"
 kotlinx-coroutines = "1.11.0"
 rapidsAndRivers = "2026120808331796715208"
 tbdLibs = "20261213.0952"
@@ -10,7 +10,7 @@ smiley4KtorOpenapiTools = "5.7.0"
 smiley4SchemaKenerator = "2.7.2"
 
 [libraries]
-apache-httpclient5-fluent = "org.apache.httpcomponents.client5:httpclient5-fluent:5.6.6"
+apache-httpclient5-fluent = "org.apache.httpcomponents.client5:httpclient5-fluent:5.7"
 
 caffeine = "com.github.ben-manes.caffeine:caffeine:3.3.1"
 
