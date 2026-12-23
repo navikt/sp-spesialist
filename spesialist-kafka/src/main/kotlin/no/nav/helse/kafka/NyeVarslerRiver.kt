@@ -7,6 +7,9 @@ import no.nav.helse.db.MeldingDao
 import no.nav.helse.db.SessionContext
 import no.nav.helse.mediator.asUUID
 import no.nav.helse.spesialist.application.Outbox
+import no.nav.helse.spesialist.application.logg.MdcKey
+import no.nav.helse.spesialist.application.logg.loggInfo
+import no.nav.helse.spesialist.application.logg.medMdc
 import no.nav.helse.spesialist.domain.Varsel
 import no.nav.helse.spesialist.domain.VarselId
 import no.nav.helse.spesialist.domain.VedtaksperiodeId
@@ -55,7 +58,13 @@ class NyeVarslerRiver : TransaksjonellRiver() {
         nyeVarsler
             .groupBy { it.vedtaksperiodeId }
             .mapNotNull { (vedtaksperiodeId, varsler) ->
-                transaksjon.vedtaksperiodeRepository.finnOrNull(vedtaksperiodeId)?.let { vedtaksperiode -> vedtaksperiode to varsler }
+                val vedtaksperiode = transaksjon.vedtaksperiodeRepository.finnOrNull(vedtaksperiodeId)
+                if (vedtaksperiode == null) {
+                    medMdc(MdcKey.VEDTAKSPERIODE_ID to vedtaksperiodeId.value.toString()) {
+                        loggInfo("Forkaster varsler fordi vedtaksperioden er ukjent", "varselkoder" to varsler.joinToString { it.kode })
+                    }
+                }
+                vedtaksperiode?.let { it to varsler }
             }.filterNot { (vedtaksperiode) -> vedtaksperiode.forkastet }
             .forEach { (vedtaksperiode, nyeVarsler) ->
                 val nyesteBehandling = transaksjon.behandlingRepository.finnNyesteForVedtaksperiode(vedtaksperiode.id) ?: error("Fant ikke behandling")
