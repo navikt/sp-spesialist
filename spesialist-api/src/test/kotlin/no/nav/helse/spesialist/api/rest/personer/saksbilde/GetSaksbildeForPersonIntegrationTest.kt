@@ -166,7 +166,7 @@ class GetSaksbildeForPersonIntegrationTest {
     private class Logglytter {
         private val appender =
             ListAppender<ILoggingEvent>().apply {
-                (LoggerFactory.getLogger("auditLogger") as Logger).addAppender(this)
+                (LoggerFactory.getLogger("oppslagslogg") as Logger).addAppender(this)
                 start()
             }
 

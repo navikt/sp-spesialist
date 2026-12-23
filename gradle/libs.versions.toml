@@ -49,7 +49,6 @@ ktor-server-sse = { module = "io.ktor:ktor-server-sse" }
 
 logback-classic = "ch.qos.logback:logback-classic:1.6.8"
 logback-logstashEncoder = "net.logstash.logback:logstash-logback-encoder:9.0"
-logback-syslog4j = "com.papertrailapp:logback-syslog4j:1.0.0"
 micrometer-prometheus = "io.micrometer:micrometer-registry-prometheus:1.18.0"
 mockk = "io.mockk:mockk:1.14.13"
 mockOauth2Server = "no.nav.security:mock-oauth2-server:8.1.0"
@@ -69,6 +68,8 @@ smiley4-schema-kenerator-core = { module = "io.github.smiley4:schema-kenerator-c
 smiley4-schema-kenerator-reflection = { module = "io.github.smiley4:schema-kenerator-reflection", version.ref = "smiley4SchemaKenerator" }
 smiley4-schema-kenerator-serialization = { module = "io.github.smiley4:schema-kenerator-serialization", version.ref = "smiley4SchemaKenerator" }
 smiley4-schema-kenerator-swagger = { module = "io.github.smiley4:schema-kenerator-swagger", version.ref = "smiley4SchemaKenerator" }
+
+sp-libs-logging = "no.nav.sykepenger.libs:sp-libs-logging:20261223.1418"
 
 tbdLibs-personspeudoid = { module = "com.github.navikt.tbd-libs:person-pseudo-id", version.ref = "tbdLibs" }
 tbdLibs-accessTokenProviderApi = { module = "com.github.navikt.tbd-libs:access-token-provider-api", version.ref = "tbdLibs" }

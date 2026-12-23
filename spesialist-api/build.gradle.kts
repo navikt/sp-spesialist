@@ -11,6 +11,7 @@ dependencies {
     implementation(libs.nimbus.joseJwt)
     implementation(libs.bundles.jackson)
     implementation(libs.bundles.logback)
+    implementation(libs.sp.libs.logging)
     implementation(libs.micrometer.prometheus)
     implementation(libs.bundles.kotlinx.coroutines)
     implementation(libs.bundles.smiley4.ktor.openapi.tools)

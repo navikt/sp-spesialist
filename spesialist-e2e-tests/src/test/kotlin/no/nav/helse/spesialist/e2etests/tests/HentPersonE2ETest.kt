@@ -51,7 +51,7 @@ class HentPersonE2ETest : AbstractE2EIntegrationTest() {
         søknadOgGodkjenningbehovKommerInn()
         val auditlogg =
             ListAppender<ILoggingEvent>().apply {
-                (LoggerFactory.getLogger("auditLogger") as Logger).addAppender(this)
+                (LoggerFactory.getLogger("oppslagslogg") as Logger).addAppender(this)
                 start()
             }
 
